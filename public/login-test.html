@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBrowser Login Test</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            width: 340px;
+        }
+
+        input, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 12px;
+            background: #334155;
+            border-radius: 6px;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .error {
+            color: #f87171;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>SyncBrowser Login Test</h2>
+
+        <p id="browserInfo">Checking browser...</p>
+
+        <form id="loginForm">
+            <input
+                type="text"
+                id="username"
+                placeholder="Test username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Test password"
+                required
+            >
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div id="status">Not logged in.</div>
+
+        <button id="logoutBtn" type="button">Logout</button>
+    </div>
+
+    <script>
+        const COOKIE_NAME = "syncbrowser_test_session";
+
+        const statusBox = document.getElementById("status");
+        const loginForm = document.getElementById("loginForm");
+
+        const browserId =
+            window.__syncBrowserAccountId || "Unknown";
+
+        document.getElementById("browserInfo").textContent =
+            `Browser Account: ${browserId}`;
+
+        function getCookie(name) {
+            const cookies = document.cookie.split(";");
+
+            for (const cookie of cookies) {
+                const [key, ...value] = cookie.trim().split("=");
+
+                if (key === name) {
+                    return decodeURIComponent(value.join("="));
+                }
+            }
+
+            return null;
+        }
+
+        function showSession() {
+            const username = getCookie(COOKIE_NAME);
+
+            if (username) {
+                statusBox.innerHTML =
+                    `<span class="success">
+                        Logged in as: ${username}
+                    </span>`;
+            } else {
+                statusBox.textContent = "Not logged in.";
+            }
+        }
+
+        loginForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            if (!username || !password) return;
+
+            if (password !== "test123") {
+                statusBox.innerHTML =
+                    '<span class="error">Incorrect test password.</span>';
+                return;
+            }
+
+            document.cookie =
+                `${COOKIE_NAME}=${encodeURIComponent(username)}; Path=/; Max-Age=2592000; SameSite=Lax`;
+
+            showSession();
+            loginForm.reset();
+        });
+
+        document.getElementById("logoutBtn")
+            .addEventListener("click", function() {
+                document.cookie =
+                    `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
+
+                showSession();
+            });
+
+        showSession();
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBrowser</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>SyncBrowser</h1>
+        <p>Multi-Account Browser Control Center</p>
+    </header>
+
+    <main>
+
+        <section class="overview">
+            <h2>Browser Overview</h2>
+            <p>Manage your five independent browser sessions.</p>
+        </section>
+
+        <section class="navigation">
+            <h2>Website Navigation</h2>
+
+            <div class="navigation-controls">
+                <button id="backBtn" class="nav-button">←</button>
+                <button id="forwardBtn" class="nav-button">→</button>
+                <button id="reloadBtn" class="nav-button">↻</button>
+
+                <input
+                    type="text"
+                    id="addressInput"
+                    placeholder="Enter website address..."
+                >
+
+                <button id="goBtn">Go</button>
+            </div>
+
+            <p id="navigationMessage">No website selected.</p>
+
+            <div class="tab-controls">
+                <button id="newTabBtn">+ New Tab</button>
+
+                <select id="tabSelect">
+                    <option value="0">Tab 1</option>
+                </select>
+
+                <button id="closeTabBtn" class="close-tab">
+                    Close Tab
+                </button>
+            </div>
+
+            <p id="tabMessage">Tab manager ready.</p>
+        </section>
+
+        <section class="accounts">
+
+            <div class="account" id="account-1">
+                <h3>Account 1</h3>
+                <span class="status">Stopped</span>
+                <p class="role">Follower</p>
+                <button class="start-account" data-id="1">Start Account</button>
+                <button class="stop-account" data-id="1">Stop Account</button>
+            </div>
+
+            <div class="account" id="account-2">
+                <h3>Account 2</h3>
+                <span class="status">Stopped</span>
+                <p class="role">Follower</p>
+                <button class="start-account" data-id="2">Start Account</button>
+                <button class="stop-account" data-id="2">Stop Account</button>
+            </div>
+
+            <div class="account" id="account-3">
+                <h3>Account 3</h3>
+                <span class="status">Stopped</span>
+                <p class="role">Follower</p>
+                <button class="start-account" data-id="3">Start Account</button>
+                <button class="stop-account" data-id="3">Stop Account</button>
+            </div>
+
+            <div class="account" id="account-4">
+                <h3>Account 4</h3>
+                <span class="status">Stopped</span>
+                <p class="role">Follower</p>
+                <button class="start-account" data-id="4">Start Account</button>
+                <button class="stop-account" data-id="4">Stop Account</button>
+            </div>
+
+            <div class="account" id="account-5">
+                <h3>Account 5</h3>
+                <span class="status">Stopped</span>
+                <p class="role">Follower</p>
+                <button class="start-account" data-id="5">Start Account</button>
+                <button class="stop-account" data-id="5">Stop Account</button>
+            </div>
+
+        </section>
+
+        <section class="controls">
+            <h2>Browser Controls</h2>
+
+            <button id="startBtn">Start All Browsers</button>
+            <button id="stopBtn">Stop All Browsers</button>
+            <button id="syncBtn">Turn Sync OFF</button>
+
+            <p id="syncStatus">Synchronization: ON</p>
+            <p id="message">System ready.</p>
+        </section>
+
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>

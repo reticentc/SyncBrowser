@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBrowser Testing Lab</title>
+
+    <style>
+        body {
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            min-height: 200vh;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        input, textarea, select {
+            width: 95%;
+            padding: 13px;
+            margin: 10px 0 15px;
+            border-radius: 7px;
+            border: none;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #334155;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .field-label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        .bottom {
+            margin-top: 600px;
+            padding: 30px;
+            background: #334155;
+        }
+
+        .checkbox-row {
+            margin: 15px 0;
+        }
+
+        .checkbox-row input {
+            width: auto;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>SyncBrowser Testing Lab</h1>
+    <p>Test synchronized actions across independent browser accounts.</p>
+
+    <hr>
+
+    <h3>Test 1: Rapid Typing</h3>
+    <input id="messageInput" type="text" placeholder="Type something...">
+    <div class="result">
+        <p>Typed message:</p>
+        <h3 id="displayMessage">Waiting for input...</h3>
+    </div>
+
+    <hr>
+
+    <h3>Test 2: Button Clicking</h3>
+    <button id="testButton">Click Me</button>
+    <div class="result">
+        Click count: <strong id="clickCount">0</strong>
+    </div>
+
+    <hr>
+
+    <h3>Test 3: Checkbox Synchronization</h3>
+
+    <div class="checkbox-row">
+        <label>
+            <input type="checkbox" id="optionOne">
+            Option One
+        </label>
+    </div>
+
+    <div class="checkbox-row">
+        <label>
+            <input type="checkbox" id="optionTwo">
+            Option Two
+        </label>
+    </div>
+
+    <div class="result">
+        Checkbox status: <span id="checkboxStatus">None selected</span>
+    </div>
+
+    <hr>
+
+    <h3>Test 4: Dropdown Synchronization</h3>
+
+    <label class="field-label" for="testSelect">Choose a colour:</label>
+
+    <select id="testSelect">
+        <option value="">Select an option</option>
+        <option value="Red">Red</option>
+        <option value="Blue">Blue</option>
+        <option value="Green">Green</option>
+        <option value="Black">Black</option>
+    </select>
+
+    <div class="result">
+        Selected colour: <strong id="selectedColour">None</strong>
+    </div>
+
+    <hr>
+
+    <h3>Test 5: Independent Form Submission</h3>
+
+    <form id="testForm">
+        <label class="field-label" for="fullName">Full Name</label>
+        <input id="fullName" type="text" required>
+
+        <label class="field-label" for="email">Email Address</label>
+        <input id="email" type="email" required>
+
+        <label class="field-label" for="formMessage">Message</label>
+        <textarea id="formMessage" required></textarea>
+
+        <button type="submit" id="submitButton">Submit Test Form</button>
+    </form>
+
+    <div class="result" id="submissionStatus">
+        Waiting for submission...
+    </div>
+
+    <div class="bottom">
+        <h2>Test 6: Scrolling</h2>
+        <p>Scroll up and down to test synchronization.</p>
+    </div>
+
+</div>
+
+<script>
+    const input = document.getElementById("messageInput");
+    const display = document.getElementById("displayMessage");
+
+    const button = document.getElementById("testButton");
+    const counter = document.getElementById("clickCount");
+
+    const optionOne = document.getElementById("optionOne");
+    const optionTwo = document.getElementById("optionTwo");
+    const checkboxStatus = document.getElementById("checkboxStatus");
+
+    const testSelect = document.getElementById("testSelect");
+    const selectedColour = document.getElementById("selectedColour");
+
+    const testForm = document.getElementById("testForm");
+    const submitButton = document.getElementById("submitButton");
+    const submissionStatus = document.getElementById("submissionStatus");
+
+    let clicks = 0;
+
+    input.addEventListener("input", () => {
+        display.textContent = input.value || "Waiting for input...";
+    });
+
+    button.addEventListener("click", () => {
+        clicks++;
+        counter.textContent = clicks;
+    });
+
+    function updateCheckboxStatus() {
+        const selected = [];
+
+        if (optionOne.checked) selected.push("Option One");
+        if (optionTwo.checked) selected.push("Option Two");
+
+        checkboxStatus.textContent =
+            selected.length ? selected.join(", ") : "None selected";
+    }
+
+    optionOne.addEventListener("change", updateCheckboxStatus);
+    optionTwo.addEventListener("change", updateCheckboxStatus);
+
+    testSelect.addEventListener("change", () => {
+        selectedColour.textContent = testSelect.value || "None";
+    });
+
+    testForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        submitButton.disabled = true;
+        submissionStatus.textContent = "Submitting...";
+
+        try {
+            const response = await fetch("/api/test-submissions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    accountId: window.__syncBrowserAccountId || null,
+                    fullName: document.getElementById("fullName").value,
+                    email: document.getElementById("email").value,
+                    message: document.getElementById("formMessage").value
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Submission failed.");
+            }
+
+            submissionStatus.textContent =
+                `SUCCESS: Submission recorded for Account ${result.accountId}.`;
+
+        } catch (error) {
+            submissionStatus.textContent = `FAILED: ${error.message}`;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
